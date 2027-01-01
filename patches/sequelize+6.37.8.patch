@@ -1,0 +1,27 @@
+diff --git a/node_modules/sequelize/types/model.d.ts b/node_modules/sequelize/types/model.d.ts
+index 7ab36db..64f6776 100644
+--- a/node_modules/sequelize/types/model.d.ts
++++ b/node_modules/sequelize/types/model.d.ts
+@@ -581,19 +581,9 @@ export type WhereAttributeHash<TAttributes = any> = {
+   // support 'attribute' & '$attribute$'
+   [AttributeName in keyof TAttributes as AttributeName extends string ? AttributeName | `$${AttributeName}$` : never]?: WhereAttributeHashValue<TAttributes[AttributeName]>;
+ } & {
+-  [AttributeName in keyof TAttributes as AttributeName extends string ?
+-    // support 'json.path', '$json$.path'
+-    | `${AttributeName}.${string}` | `$${AttributeName}$.${string}`
+-    // support 'attribute::cast', '$attribute$::cast', 'json.path::cast' & '$json$.path::cast'
+-    | `${AttributeName | `$${AttributeName}$` | `${AttributeName}.${string}` | `$${AttributeName}$.${string}`}::${string}`
+-  : never]?: WhereAttributeHashValue<any>;
+-} & {
+-  // support '$nested.attribute$', '$nested.attribute$::cast', '$nested.attribute$.json.path', & '$nested.attribute$.json.path::cast'
+-  // TODO [2022-05-26]: Remove this ts-ignore once we drop support for TS < 4.4
+-  // TypeScript < 4.4 does not support using a Template Literal Type as a key.
+-  //  note: this *must* be a ts-ignore, as it works in ts >= 4.4
+-  // @ts-ignore
+-  [attribute: `$${string}.${string}$` | `$${string}.${string}$::${string}` | `$${string}.${string}$.${string}` | `$${string}.${string}$.${string}::${string}`]: WhereAttributeHashValue<any>;
++  // support 'json.path', 'attribute::cast', '$nested.attribute$', and all combinations of them. Before this patch, there were
++  // six patterns for every attribute, and every key of every query was compared with all of them
++  [attribute: `${string}.${string}` | `${string}::${string}`]: WhereAttributeHashValue<any>;
+ }
+ 
+ /**
