@@ -245,7 +245,7 @@ export default abstract class APIImportTask<
    * @returns Promise that resolves once processing has completed.
    */
   private async onCompletion(importTask: ImportTask<T>) {
-    const where: WhereOptions<ImportTask<T>> = {
+    const where: WhereOptions = {
       state: ImportTaskState.Created,
       importId: importTask.importId,
     };
